@@ -29,8 +29,6 @@ export function Game2048() {
   const [won, setWon] = useState(false);
   const [keepPlaying, setKeepPlaying] = useState(false);
   const [over, setOver] = useState(false);
-  const [scoreAddition, setScoreAddition] = useState(0);
-  const scoreTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -73,7 +71,6 @@ export function Game2048() {
     setWon(false);
     setKeepPlaying(false);
     setOver(false);
-    setScoreAddition(0);
   }, []);
 
   const handleMove = useCallback(
@@ -92,12 +89,6 @@ export function Game2048() {
       setBest((current) => Math.max(current, nextScore));
       setWon(reached2048);
       setOver(!movesAvailable(nextBoard));
-
-      if (result.gained > 0) {
-        if (scoreTimer.current) clearTimeout(scoreTimer.current);
-        setScoreAddition(result.gained);
-        scoreTimer.current = setTimeout(() => setScoreAddition(0), 700);
-      }
     },
     [board, keepPlaying, over, ready, score, won],
   );
@@ -129,13 +120,6 @@ export function Game2048() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleMove]);
 
-  useEffect(
-    () => () => {
-      if (scoreTimer.current) clearTimeout(scoreTimer.current);
-    },
-    [],
-  );
-
   const endSwipe = (x: number, y: number) => {
     const start = swipeStart.current;
     swipeStart.current = null;
@@ -156,34 +140,6 @@ export function Game2048() {
 
   return (
     <main className="game-shell">
-      <header className="top-line">
-        <h1 className="title">2048</h1>
-        <div className="scores" aria-label="Game scores">
-          <div className="score-box">
-            <span className="score-label">Score</span>
-            <span className="score-value">{score}</span>
-            {scoreAddition > 0 && (
-              <span className="score-addition" key={`${score}-${scoreAddition}`}>
-                +{scoreAddition}
-              </span>
-            )}
-          </div>
-          <div className="score-box">
-            <span className="score-label">Best</span>
-            <span className="score-value">{best}</span>
-          </div>
-        </div>
-      </header>
-
-      <section className="intro">
-        <p>
-          Join the numbers and get to the <strong>2048 tile!</strong>
-        </p>
-        <button className="new-game" type="button" onClick={restart}>
-          New Game
-        </button>
-      </section>
-
       <section
         className="board-wrap"
         aria-label="2048 game board"
@@ -230,25 +186,6 @@ export function Game2048() {
             </div>
           </div>
         )}
-      </section>
-
-      <section className="how-to">
-        <p>
-          <strong>HOW TO PLAY:</strong> Use your <strong>arrow keys</strong> or
-          swipe to move the tiles. Tiles with the same number merge into one
-          when they touch. Add them up to reach <strong>2048!</strong>
-        </p>
-        <p className="credit">
-          Based on the original open-source game by{" "}
-          <a
-            href="https://github.com/gabrielecirulli/2048"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Gabriele Cirulli
-          </a>
-          .
-        </p>
       </section>
     </main>
   );
